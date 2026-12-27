@@ -1,0 +1,29 @@
+name: Datenbank wach halten
+# Supabase legt kostenlose Projekte nach einer Woche ohne Nutzung still.
+# Diese Anfrage liest nur kurz und verändert nichts. Sie nutzt absichtlich keinen Tagebuch-Code.
+on:
+  schedule:
+    - cron: '23 5 * * 1,3,5'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/wecker.yml']
+permissions:
+  contents: read
+jobs:
+  wecken:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Datenbank ansprechen
+        run: |
+          url=$(grep -o "https://[a-z0-9]*\.supabase\.co" config.js)
+          key=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" config.js)
+          for i in 1 2 3; do
+            r=$(curl -s --max-time 30 -X POST "$url/rest/v1/rpc/pz_list" -H "apikey: $key" -H "Content-Type: application/json" -d '{"code":"wecker"}' || true)
+            echo "Antwort: $r"
+            # "falscher code" kommt aus der Datenbank selbst, sie ist also wach
+            case "$r" in *"falscher code"*) echo "Datenbank ist wach"; exit 0;; esac
+            sleep 20
+          done
+          echo "Datenbank antwortet nicht, bitte in Supabase nachsehen"; exit 1

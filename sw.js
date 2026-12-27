@@ -1,4 +1,4 @@
-const V='pz-1798386115',F=['./','index.html','store.js','config.js','sofia.woff2','sofia-eng.woff2',...['neap','ital','wer','mix','knet','ruh','ball','fertig','nico','nico-gross','urtak','urtak-gross'].map(x=>`img/${x}.webp`)];
+const V='pz-1798386564',F=['./','index.html','store.js','config.js','sofia.woff2','sofia-eng.woff2',...['neap','ital','wer','mix','knet','ruh','ball','fertig','nico','nico-gross','urtak','urtak-gross'].map(x=>`img/${x}.webp`)];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V&&x!='pz-pics').map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;

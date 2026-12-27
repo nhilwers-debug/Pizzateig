@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pizzateig</title>
+<meta name="robots" content="noindex"><meta name="description" content="Pizzateig-Rechner mit gemeinsamem Tagebuch">
+<meta name="theme-color" content="#141312"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pizzateig"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="preload" href="hanken.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Hanken Grotesk";src:url(hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151413);--ink:light-dark(#171513,#f5f1ea);--mut:light-dark(#6a655f,#aaa39a);--field:light-dark(#f3f2f0,#25231f);--thumb:light-dark(#fff,#454139);--line:light-dark(#e8e5e1,#33302b);--acc:light-dark(#c4321b,#cf452c);--link:light-dark(#b32c17,#ff9078)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom,0px));-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h1,h2{font-weight:600;letter-spacing:-.025em;line-height:1.08}h2{font-size:26px}h3{font-size:17px;font-weight:600}
+.w{max-width:600px;margin:auto;padding-inline:20px}[hidden]{display:none!important}.m{color:var(--mut);font-size:15px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--field);font-weight:600;touch-action:manipulation}
+button:active{opacity:.65}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.go{background:var(--acc);color:#fff;width:100%;min-height:56px;font-size:18px;border-radius:16px}.txt{background:none;color:var(--mut);padding-inline:0;font-size:16px}
+input:not([type=checkbox]),textarea{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--field);padding:10px 14px;font-size:17px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style id="fcss"></style></head><body>
+
+<main id="v-wer" hidden>
+<style>
+#v-wer{position:fixed;inset:0;z-index:6;background:#0c0b0a;color:#fff}#v-wer>img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}#v-wer::after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0b0a40,#0c0b0a00 30%,#0c0b0a33 46%,#0c0b0af5 74%)}
+#v-wer>div{position:absolute;z-index:1;inset:auto 0 0;max-width:460px;margin:auto;padding:0 20px calc(48px + env(safe-area-inset-bottom,0px));text-align:center}#v-wer h1{font-size:34px;margin-bottom:26px}#v-wer .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v-wer button{background:none;padding:0;border-radius:24px;font-size:20px;color:#fff}#v-wer .f{width:min(132px,36vw);aspect-ratio:1;margin:0 auto 12px;box-shadow:0 0 0 1px #ffffff2e,0 14px 40px #000a;transition:transform .2s}#v-wer button:active{opacity:1}#v-wer button:active .f{transform:scale(.95)}
+.f{display:block;flex:none;border-radius:50%;background:url(img/nico.webp) 50% 50%/cover}.f.urtak{background-image:url(img/urtak.webp)}#v-wer .f.nico,.me .f.nico{background-image:url(img/nico-gross.webp)}#v-wer .f.urtak,.me .f.urtak{background-image:url(img/urtak-gross.webp)}
+.av{position:absolute;z-index:2;right:14px;top:16px;width:48px;height:48px;padding:0}
+</style>
+<img src="img/wer.webp" alt=""><div><h1>Wer backt heute?</h1><div class="two"><button data-me="nico"><i class="f nico"></i>Nico</button><button data-me="urtak"><i class="f urtak"></i>Urtak</button></div></div></main>
+
+<main id="v-rechner" hidden>
+<style>
+.hero{--H:clamp(350px,51svh,460px);position:sticky;top:calc(112px - var(--H));z-index:2;height:var(--H);background:#141312;color:#fff;overflow:hidden}
+#ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;opacity:0;transition:opacity .5s}#ph .on{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f0e0dcc,#0f0e0d1a 34%,#0f0e0d00 50%,#0f0e0df2 82%)}
+.cap{position:absolute;inset:22px 20px auto;z-index:1}.cap h1{font-size:32px}.cap p{margin-top:4px;color:#ffffffcc;font-size:16px}
+#ing{position:absolute;z-index:1;inset:auto 0 0;height:112px;padding:16px 20px;display:grid;grid-template-columns:1.25fr 1.35fr .9fr .9fr;gap:8px;align-items:center;font-variant-numeric:tabular-nums}
+#ing b{display:block;font-size:clamp(27px,8vw,34px);font-weight:600;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}#ing small{font-size:15px;font-weight:500;letter-spacing:0;margin-left:3px;color:#ffffffb8}#ing span{font-size:14px;color:#ffffffcc}
+#ing.five{grid-template-columns:1.3fr 1.4fr .8fr 1.05fr 1fr;gap:6px}#ing.five b{font-size:clamp(21px,6.2vw,28px)}#ing.five small{font-size:13px;margin-left:2px}#ing.five span{font-size:13px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--field);padding:4px;border-radius:14px}.seg button{background:none;padding:8px 6px;border-radius:11px;color:var(--mut)}.seg [aria-pressed=true]{background:var(--thumb);color:var(--ink);box-shadow:0 1px 2px #0002,0 2px 8px #00000014}
+.set{padding-block:22px}.r{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:72px;border-bottom:1px solid var(--line)}.r>.seg{flex:0 0 200px}.r>span{text-align:right;color:var(--mut)}
+.g{padding-block:18px;border-bottom:1px solid var(--line)}.g>.seg{margin-top:12px}.h{display:flex;align-items:center;justify-content:space-between}
+.st{display:flex;align-items:center;flex:none}.st output{min-width:82px;text-align:center;font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}.st button{width:44px;border-radius:50%;font-size:22px;font-weight:400;padding:0;line-height:1}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:12px 0 0}.chips button{padding:0}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#days{grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}#days button{padding-inline:16px}
+.warn{background:var(--field);border-radius:14px;padding:14px 16px;margin-top:14px}.warn div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.warn button{background:var(--ink);color:var(--bg);font-size:16px}
+.lk{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:72px;background:none;border-radius:0;padding:0;border-bottom:1px solid var(--line);text-align:left}.lk span{font-weight:400;font-size:15px;color:var(--mut);text-align:right}
+summary{list-style:none;cursor:pointer;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:600;border-bottom:1px solid var(--line)}summary::-webkit-details-marker{display:none}summary small{font-size:15px;font-weight:400;color:var(--mut);text-align:right}
+.plan{list-style:none;padding:0;margin:20px 0 26px}.bell{align-self:start;justify-self:end;width:44px;height:44px;padding:0;border-radius:50%;margin:-6px 0 0}.bell svg{display:block;margin:auto;width:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.plan li{position:relative;display:grid;grid-template-columns:86px 1fr;gap:34px;padding-bottom:24px}.plan li:last-child{padding-bottom:0}.plan time{color:var(--mut);font-variant-numeric:tabular-nums}.plan b{display:block;font-weight:600}.plan span{color:var(--mut);font-size:15px}
+.plan li::before{content:"";position:absolute;left:98px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--ink)}.plan li:not(:last-child)::after{content:"";position:absolute;left:103px;top:23px;bottom:-2px;width:1px;background:var(--line)}
+.plan li:has(.bell){grid-template-columns:86px 1fr 44px;column-gap:0}.plan li:has(.bell)>div{padding:0 6px 0 34px}.plan .cur::before{background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 22%,transparent)}.plan .old{opacity:.45}
+@media(min-width:860px){#v-rechner:not([hidden]){display:grid;grid-template-columns:1fr 1fr}.hero{top:0;height:calc(100svh - 74px)}}
+</style>
+<div class="hero"><div id="ph"><img src="img/neap.webp" alt="" style="object-position:50% 47%"><img src="img/ital.webp" alt="" style="object-position:62% 40%"></div><div class="cap"><h1>Pizzateig</h1><p id="sub"></p></div><button class="av" id="sw"></button><div id="ing" aria-live="polite"></div></div>
+<div class="w" style="width:100%"><section class="set">
+<div class="seg" data-k="style" role="group" aria-label="Pizza-Stil"><button data-v="neap">Neapolitanisch</button><button data-v="ital">Italienisch</button></div>
+<div class="r" style="margin-top:6px"><h3>Pizzen</h3><div class="st" data-s="n"><button aria-label="Weniger Pizzen">−</button><output></output><button aria-label="Mehr Pizzen">+</button></div></div>
+<div class="g"><div class="h"><h3>Garzeit</h3><div class="st" data-s="h"><button aria-label="Kürzer">−</button><output id="ho"></output><button aria-label="Länger">+</button></div></div><div class="chips" id="hc" role="group" aria-label="Garzeit-Vorlagen in Stunden"></div>
+<div id="fermrow" style="margin-top:12px"><div class="seg" data-k="ferm" role="group" aria-label="Ort der Gare"><button data-v="room">Raumtemperatur</button><button data-v="cold">Kühlschrank</button></div></div><p class="m" id="hinfo" style="margin-top:12px"></p></div>
+<div class="g"><h3>Wann?</h3><div class="seg" data-k="mode" role="group" aria-label="Planung"><button data-v="eat">Teig fertig um</button><button data-v="now">Jetzt anfangen</button></div>
+<div id="eatw"><div class="chips" id="days" role="group" aria-label="Tag"></div><input type="time" id="eat" aria-label="Uhrzeit" style="margin-top:10px"></div>
+<div class="warn" id="warn" role="status" hidden><p></p><div></div></div></div>
+<div class="r"><h3>Hefe</h3><div class="seg" data-k="yeast" role="group" aria-label="Hefe"><button data-v="fresh">Frisch</button><button data-v="dry">Trocken</button></div></div>
+<div class="r"><h3>Mehl</h3><span id="mehl"></span></div>
+<button class="lk" data-go="profil"><b>Ausstattung</b><span id="gear"></span></button>
+<details><summary><span>Mehr</span><small id="adj"></small></summary>
+<div class="r"><h3>Raum</h3><div class="st" data-s="temp"><button aria-label="Kälter">−</button><output></output><button aria-label="Wärmer">+</button></div></div><div class="r"><h3>Teigling</h3><div class="st" data-s="ball"><button aria-label="Leichter">−</button><output></output><button aria-label="Schwerer">+</button></div></div><div class="r"><h3>Wasseranteil</h3><div class="st" data-s="water"><button aria-label="Weniger Wasser">−</button><output></output><button aria-label="Mehr Wasser">+</button></div></div>
+<button class="txt" id="reset">Zurücksetzen</button></details>
+</section><section style="padding-block:14px 30px"><h2>Zeitplan</h2><ol class="plan" id="plan"></ol><button class="go" id="start"></button><p class="m" id="over" style="margin-top:10px;text-align:center" hidden>Es läuft schon ein Teig. Ein neuer ersetzt ihn.</p></section></div>
+</main>
+
+<main id="v-teig" hidden>
+<style>
+.sh{position:relative;height:clamp(230px,34svh,320px);background:#141312;color:#fff;overflow:hidden}.sh img{width:100%;height:100%;object-fit:cover;object-position:50% 56%}.sh::after{content:"";position:absolute;inset:0;background:linear-gradient(#0f0e0d33,#0f0e0de6)}
+.sh .w{position:absolute;inset:auto 0 24px;z-index:1}.sh h1{font-size:34px;margin-top:4px}.sh span{color:#ffffffcc;font-size:16px}#dots{position:absolute;z-index:1;left:0;bottom:0;height:5px;background:var(--acc);transition:width .3s}
+.do{padding:0;margin:0;list-style:none;font-size:19px}.do li{padding:14px 0;border-bottom:1px solid var(--line)}.do:empty{display:none}
+.ck label{display:flex;gap:14px;align-items:center;min-height:60px;border-bottom:1px solid var(--line);font-size:19px}.ck input{width:24px;height:24px;accent-color:var(--acc);flex:none;margin:0}.ck b{margin-left:auto;font-weight:600}.ck input:checked~*{opacity:.35}
+.clock{text-align:center;padding:26px 0 6px}.clock b{display:block;font-size:60px;line-height:1;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.clock span{display:block;color:var(--mut);margin:8px 0 16px}.clock button{min-width:190px}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:22px}.nav button{min-height:56px;border-radius:16px;padding-inline:20px}
+.rem{background:var(--field);border-radius:20px;padding:18px;margin-bottom:18px}.rem button{display:block;width:100%;min-height:52px;margin-top:10px;background:var(--thumb)}.rem .m{margin-top:4px}#rcal{background:var(--ink);color:var(--bg)}.rem #rcl{background:none;color:var(--mut);min-height:44px;margin-bottom:-8px}#rmsg{margin-top:12px;font-size:16px}#rmsg:empty{display:none}
+.blank{text-align:center;padding-top:26px}.blank img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;margin-bottom:26px}
+</style>
+<div id="empty" class="w"><div class="blank"><img src="img/ruh.webp" alt=""><h2>Noch kein Teig angesetzt</h2><p class="m" style="margin:10px 0 24px">Stell dein Rezept ein und tippe auf „Jetzt anfangen“ oder „Plan übernehmen“.</p><button class="go" data-go="rechner">Zum Rechner</button></div></div>
+<div id="run" hidden><div class="sh"><img id="rim" alt="" src="img/mix.webp"><div class="w"><span id="when"></span><h1 id="st"></h1></div><i id="dots"></i></div>
+<div class="w" style="padding-top:12px"><div class="ck" id="ck"></div><ol class="do" id="sd"></ol><p class="m" id="chk" style="margin-top:14px"></p><div class="clock" id="clock"><b id="cd"></b><span id="cl"></span><button id="tb"></button></div>
+<div class="nav"><button id="back">Zurück</button><button class="go" id="next"></button></div>
+<div class="h" style="margin-top:40px"><div><h2>Zeitplan</h2><p class="m" style="margin-top:4px">Fertig <span id="ea"></span></p></div><div class="st"><button data-sh="-1" aria-label="30 Minuten früher">−</button><output>30 min</output><button data-sh="1" aria-label="30 Minuten später">+</button></div></div>
+<ol class="plan" id="all" style="margin-bottom:22px"></ol>
+<div class="rem" id="rem"><h3>Aufs Handy erinnern lassen</h3><p class="m" id="rmt"></p><button id="rcal">Alle in den Kalender</button><p id="rmsg" role="status"></p><button class="txt" id="rcl">Lieber über Claude</button></div><button class="txt" id="stop">Teig abbrechen</button></div></div>
+</main>
+
+<main id="v-versuche" hidden>
+<style>
+.stars{color:var(--acc);letter-spacing:.06em;font-size:20px;line-height:1;white-space:nowrap}.stars i{font-style:normal;color:var(--line)}
+.trend{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:end;margin-top:26px}.trend strong{display:block;font-size:56px;font-weight:600;letter-spacing:-.04em;line-height:1}#bars{display:flex;align-items:flex-end;gap:8px;justify-content:flex-end}#bars div{flex:0 1 44px;text-align:center}#bars b{font-size:14px;font-weight:600}#bars i{display:block;width:26px;margin-inline:auto!important;border-radius:6px;background:var(--ink);margin:2px 0 6px}#bars .urtak i{background:var(--acc)}#bars span{display:block;font-size:13px;line-height:1.25;color:var(--mut)}
+.card{padding:26px 0;border-bottom:1px solid var(--line)}.card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;margin-bottom:16px;background:var(--field)}.hd{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:4px}.hd h3{font-size:19px;letter-spacing:-.01em}.card p+p{margin-top:4px}.ac{display:flex;gap:4px 20px;flex-wrap:wrap;margin-top:8px}.ac .txt:first-child{color:var(--link)}
+#sts{display:flex;gap:2px;margin:0 0 18px -6px}#sts button{background:none;color:var(--line);font-size:42px;line-height:1;padding:0;width:54px;min-height:54px}#sts .on{color:var(--acc)}
+.pic{display:block;margin-bottom:20px}.pic img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;margin-bottom:10px;display:block}.pic span{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;background:var(--field);font-weight:600;cursor:pointer}.pic input{position:absolute;opacity:0;width:1px!important;height:1px;min-height:0!important;padding:0!important}.pic input:focus-visible~span{outline:2px solid var(--link)}.pic svg{width:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}.res [aria-pressed=true]{background:var(--ink);color:var(--bg)}form{margin-top:24px}form .l{font-weight:600;display:block;margin-bottom:8px}#fe{color:var(--link);margin-top:12px}
+#v-versuche .av{position:static}.hd .f{width:44px;height:44px}.hd h3{flex:1}.hd h3 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--mut)}#bars .f{width:28px;height:28px;margin:5px auto 0}
+.tabs{position:fixed;z-index:5;inset:auto 0 0;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}.tabs div{max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}.tabs button{background:none;min-height:58px;padding:4px;font-size:13px;color:var(--mut)}.tabs .f{width:25px;height:25px;margin:0 auto 3px}.tabs svg{display:block;margin:0 auto 3px;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tabs [aria-current=page]{color:var(--link)}
+</style>
+<div class="w" style="padding-top:26px"><div class="h"><h2 style="font-size:34px">Tagebuch</h2><button class="av" data-go="profil"></button></div>
+<p class="m" id="live" style="margin-top:8px" hidden></p><p class="m" id="sync" style="margin-top:8px" hidden></p>
+<button class="go" id="add" style="margin-top:18px">Pizza eintragen</button>
+<form id="f" hidden><label class="pic" id="pw" hidden><input type="file" id="pf" accept="image/*"><img id="pi" alt="Dein Foto" hidden><span><svg viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg><b id="pt"></b></span></label>
+<span class="l">Wie gut war sie?</span><div id="sts" role="group" aria-label="Sterne"></div><span class="l">Wie war der Teig?</span><div class="res" id="res"></div><label class="l" for="fn">Notiz</label><textarea id="fn" rows="3" placeholder="Belag, was war anders, was machst du nächstes Mal?"></textarea><label class="l" for="fd" style="margin-top:18px">Datum</label><input type="date" id="fd"><p class="m" id="fr" style="margin-top:14px"></p><p id="fe" role="alert"></p><div class="nav"><button type="button" id="fc">Abbrechen</button><button class="go" id="fs">Speichern</button></div><button type="button" class="txt" id="fdl" hidden></button></form>
+<div class="trend" id="trend" hidden><div><strong id="avg"></strong><span class="m">Sterne im Schnitt</span></div><div id="bars"></div><p class="m" id="best" style="grid-column:1/-1;margin-top:-10px"></p></div>
+<div class="rem code" hidden><h3>Gemeinsames Tagebuch</h3><p class="m">Gib euren Code ein. Ohne Code bleibt alles nur auf diesem Handy.</p><input class="cin" aria-label="Code" placeholder="Code" autocapitalize="none" autocomplete="off" spellcheck="false" style="background:var(--bg);margin-top:12px"><button type="button" class="cgo">Verbinden</button><p class="cms m" role="status"></p></div>
+<div class="seg" id="filt" style="margin-top:24px" role="group" aria-label="Wessen Pizzen"><button data-f="all">Beide</button><button data-f="nico">Nico</button><button data-f="urtak">Urtak</button></div>
+<div id="log"></div></div></main>
+<main id="v-profil" hidden>
+<style>
+.me{display:flex;align-items:center;gap:18px;padding-top:28px}.me .f{width:92px;height:92px}.me h2{font-size:34px}.me label{color:var(--link);font-weight:600;cursor:pointer;display:inline-flex;min-height:44px;align-items:center;position:relative}.me input{position:absolute;opacity:0;width:1px!important;height:1px;min-height:0!important;padding:0!important}
+.pg{padding-block:20px;border-bottom:1px solid var(--line)}.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.opt button{min-height:54px;line-height:1.2;padding:8px 10px}.opt button:last-child:nth-child(odd){grid-column:1/-1}.opt [aria-pressed=true]{background:var(--ink);color:var(--bg)}.pg input{margin-top:10px}.pg .m{margin-top:10px}
+</style>
+<div class="w"><div class="me"><i class="f" id="pav"></i><div><h2 id="pnm"></h2><label id="pfl"><input type="file" id="ppf" accept="image/*"><span id="ppt"></span></label></div></div>
+<p class="m" id="pmsg" style="margin-top:14px"></p>
+<div id="popt"></div>
+<div class="pg h"><h3>Raumtemperatur</h3><div class="st" data-s="temp"><button aria-label="Kälter">−</button><output></output><button aria-label="Wärmer">+</button></div></div>
+<div class="pg h"><h3>Kühlschrank</h3><div class="st" data-s="fr"><button aria-label="Kälter">−</button><output></output><button aria-label="Wärmer">+</button></div></div>
+<div class="rem code" hidden><h3>Gemeinsames Tagebuch</h3><p class="m">Gib euren Code ein. Ohne Code bleibt alles nur auf diesem Handy.</p><input class="cin" aria-label="Code" placeholder="Code" autocapitalize="none" autocomplete="off" spellcheck="false" style="background:var(--bg);margin-top:12px"><button type="button" class="cgo">Verbinden</button><p class="cms m" role="status"></p></div><button class="txt" id="lnk" hidden style="margin-top:14px">Link für den anderen kopieren</button>
+<button class="go" data-go="rechner" style="margin-top:14px">Fertig</button><button class="txt" id="swp" style="margin-top:8px"></button><p class="m" style="margin-top:22px;font-size:13px">Fotos: Pexels</p></div>
+</main>
+<nav class="tabs" aria-label="Bereiche"><div><button data-go="rechner"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Rechner</button><button data-go="teig"><svg viewBox="0 0 24 24"><path d="M3 17c0-6 4-10 9-10s9 4 9 10c0 1.5-1 2-2.500 2h-13C4 19 3 18.500 3 17ZM8 13c.6-1.400 1.600-2.200 3-2.500"/></svg>Mein Teig</button><button data-go="versuche"><svg viewBox="0 0 24 24"><path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2ZM9.500 8.500h5M9.500 12.500h5"/></svg>Tagebuch</button><button data-go="profil"><i class="f" id="tav"></i>Profil</button></div></nav>
+
+<script src="config.js"></script><script src="store.js"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>{
+const $=i=>document.getElementById(i),H=36e5,HRS=[...Array(20)].map((_,i)=>i+4).concat([...Array(19)].map((_,i)=>24+i*4)),PRE=[6,8,10,12,24,48,72],DAY=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const DEF={style:'neap',h:10,ferm:'cold',n:3,ball:270,water:60,temp:19,yeast:'fresh',knead:'mach',mode:'eat',eat:''};
+const NM={nico:'Nico',urtak:'Urtak'},oth=m=>m=='nico'?'urtak':'nico',whoOf=e=>NM[e.who]?e.who:'nico';
+let me=NM[get('pz-me')]?get('pz-me'):null,S={...DEF},view='rechner',run=null,runs={},filt='all',assets=null,blob=null,log=[],pend=get('pz-pend')||[],db=null,draft=null,ac=null;
+const MA={hand:'Von Hand',mach:'Küchenmaschine',spiral:'Spiralkneter'},OV={elektro:'Elektro-Pizzaofen',gas:'Gas-Pizzaofen',holz:'Holzofen',home:'Backofen'},BX={box:'Teigballenbox',dosen:'Einzelne Dosen',schale:'Schüssel mit Folie'};
+const PQ=[['mach','Wie knetest du?',MA],['ofen','Womit backst du?',OV],['box','Worin geht dein Teig?',BX],['waage','Hast du eine Feinwaage für Hefe?',{ja:'Ja',nein:'Nein'}]];
+const PD={mach:'mach',ofen:'elektro',box:'box',waage:'nein',modell:'',fr:5,img:''},GK=['mach','ofen','box','waage','modell','fr'];
+let P={...PD},profs={};const gear=()=>Object.fromEntries(GK.map(k=>[k,P[k]])),full=()=>({...PD,...S,...gear()});
+const recWater=s=>(s.style=='neap'?60:57)+(P.ofen=='home'?3:0);
+const de=(n,d=0)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const loc=d=>{const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const tm=t=>new Date(t).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}).replace(',','');
+const isCold=s=>s.h>30||(s.h>=16&&s.ferm=='cold');
+
+function calc(s){
+ const cold=isCold(s),r=2.3**((s.temp-19)/10);
+ // Reife in Stunden bei 19 °C; Basis: 0,4 % Frischhefe bei 10 h
+ const eff=cold?5*r+2+(s.h-5)*.2*1.2**((s.fr??5)-5):s.h*r,y=Math.min(2.5,Math.max(.05,.4*(eff/10)**-1.4))/100;
+ const salt=s.style=='neap'?.03:.025,oil=s.style=='neap'?0:.03;
+ // Auf küchentaugliche Mengen runden
+ const raw=s.n*s.ball/(1+s.water/100+salt+oil+y),q=raw<300?25:50,flour=Math.max(q,Math.round(raw/q)*q),g=flour*y/(s.yeast=='dry'?3:1);
+ const yg=g>=1?Math.round(g*2)/2:g>=.3?Math.round(g*10)/10:Math.max(.05,Math.round(g*20)/20),w0=flour*s.water/100,w5=Math.round(w0/50)*50,water=Math.abs(w5-w0)<=w0*.03?w5:Math.round(w0/10)*10,s0=flour*salt,sa=s0>=20?Math.round(s0/5)*5:Math.round(s0),o=Math.round(flour*oil/5)*5;
+ return{cold,flour,water,salt:sa,oil:o,yg,mix:yg<1?Math.round(yg*20)*5:0,ball:Math.round((flour+water+sa+o)/s.n/5)*5};
+}
+const yf=g=>g.toLocaleString('de-DE',{maximumFractionDigits:2});
+function steps(s){
+ const c=calc(s),mt=s.mach||(s.knead=='hand'?'hand':'mach'),mach=mt!='hand',sp=mt=='spiral',mo=esc(s.modell||''),bx=s.box||'box',of=s.ofen||'elektro',bn={box:'eine leicht geölte Teigbox mit Deckel',dosen:'eine große, leicht geölte Dose mit Deckel',schale:'eine leicht geölte Schüssel, straff mit Folie abgedeckt'}[bx],yn=s.yeast=='dry'?'Trockenhefe':'frische Hefe';
+ const lead=c.cold?4:Math.round(Math.min(5,Math.max(1.5,s.h*.4))*2)/2,a=[];let t=0;
+ const add=(ti,min,d,chk,timer)=>{a.push({at:t,ti,d,chk,min:timer?min:0});t+=min/60};
+ add('Alles abwiegen',5,[]);a[0].ph=['Teig kneten',mach?'etwa 35 Minuten':'etwa 1 Stunde'];a[0].list=[['Mehl',c.flour+' g'],[(mach?'Kaltes':'Zimmerwarmes')+' Wasser',c.water+' ml'],['Salz',c.salt+' g'],[s.yeast=='dry'?'Trockenhefe':'Frische Hefe',yf(c.yg)+' g'],...(c.oil?[['Olivenöl',c.oil+' g']]:[])];
+ const bowl=mach?'Rührschüssel':'Schüssel';
+ add('Hefe auflösen',5,c.mix&&s.waage!='ja'?[`1 g Hefe in 100 ml extra Wasser auflösen. Davon ${c.mix} ml in die ${bowl} geben, den Rest wegkippen. Vom abgemessenen Wasser kommen nur noch ${c.water-c.mix} ml dazu.`]:[`${c.water} ml Wasser in die ${bowl} geben.`,`${yf(c.yg)} g ${yn} einrühren, bis sie gelöst ist.`]);
+ if(mach){
+  add('Mehl einarbeiten',3,[`${c.flour} g Mehl dazugeben${sp?'':', Knethaken einsetzen'}.`,'3 Minuten auf kleinster Stufe laufen lassen.'],'Fertig, wenn kein trockenes Mehl mehr zu sehen ist.',1);
+  add('Kneten',sp?10:8,[`${c.salt} g Salz${c.oil?` und ${c.oil} g Olivenöl`:''} dazugeben.`,sp?`10 Minuten ${mo?`mit deinem Gerät (${mo}) `:''}auf niedriger Stufe kneten.`:`8 Minuten ${mo?`mit deinem Gerät (${mo}) `:''}auf Stufe 2 kneten. Nicht schneller, sonst wird der Teig zu warm.`,sp?'Zum Schluss 1 Minute schneller, bis er glatt ist.':'Klebt er am Boden fest, kurz stoppen und mit der Hand lösen.'],'Fertig, wenn der Teig glatt ist und sich von der Schüssel löst. Ideal sind 23–25 °C Teigtemperatur.',1);
+ }else{
+  add('Mehl einarbeiten',5,[`${c.flour} g Mehl nach und nach einrühren.`,'Mischen, bis kein trockenes Mehl mehr da ist.']);
+  add('Kurz ruhen lassen',20,['Schüssel abdecken und 20 Minuten stehen lassen. Danach knetet es sich viel leichter.'],'',1);
+  add('Kneten',10,[`${c.salt} g Salz${c.oil?` und ${c.oil} g Olivenöl`:''} dazugeben.`,'10 Minuten mit dem Handballen kneten: wegdrücken, falten, drehen.','Kein extra Mehl nehmen, das Kleben lässt nach.'],'Fertig, wenn der Teig glatt und elastisch ist.',1);
+ }
+ add('Kurz ruhen lassen',15,['Teig zu einer Kugel formen und abgedeckt 15 Minuten ruhen lassen.'],'',1);
+ if(c.cold){
+  add('1 Stunde draußen gehen lassen',60,[`Teig noch mal rund ziehen und in ${bn} legen.`,`1 Stunde bei etwa ${s.temp} °C stehen lassen.`],'',1);
+  add('Ab in den Kühlschrank',0,[`Gut verschlossen bei etwa ${s.fr??5} °C kalt stellen.`,`Am Stück drin lassen, ungefähr ${Math.round(s.h-lead-t)} Stunden.`],'Er soll langsam aufgehen. Hat er sich schon vorher deutlich verdoppelt, früher weitermachen.');a.at(-1).ph=['In den Kühlschrank (Stockgare)',`${Math.round(s.h-lead-a.at(-1).at)} Stunden`];a.at(-1).ga='Stockgare';
+ }else add('Gehen lassen',0,[`Teig noch mal rund ziehen und in ${bn} legen.`,`Bei etwa ${s.temp} °C gehen lassen, ohne Zugluft und Sonne.`],'Fertig, wenn er knapp doppelt so groß ist.');
+ if(!c.cold){const x=a.at(-1),q=Math.round((s.h-lead-x.at)*2)/2;x.ph=['Gehen lassen (Stockgare)',`${de(q,q%1?1:0)} Stunden am Stück`];x.ga='Stockgare'}
+ t=s.h-lead;
+ add('Teiglinge formen',0,[c.cold?'Teig aus dem Kühlschrank nehmen und gleich kalt teilen.':'Teig vorsichtig herausholen.',`In ${s.n} ${s.n>1?'gleich große Stücke':'Stück'} teilen, je etwa ${c.ball} g.`,'Jedes Stück straff rund schleifen, Naht nach unten.',{box:'Mit Abstand in die bemehlte Teigbox legen, Deckel drauf, bei Raumtemperatur stehen lassen.',dosen:'Jeden in eine eigene, leicht geölte Dose legen, Deckel drauf, bei Raumtemperatur stehen lassen.',schale:'Mit Abstand auf ein bemehltes Blech legen, mit Folie abdecken, bei Raumtemperatur stehen lassen.'}[bx]],'Reif, wenn eine Fingerdelle langsam und nicht ganz zurückkommt. Läuft er breit: sofort backen oder kalt stellen.');
+ a.at(-1).ga='Stückgare';a.at(-1).ph=['Teiglinge formen (Stückgare)',`dann ${de(Math.round(lead*2)/2,lead%1&&Math.round(lead*2)%2?1:0)} Stunden ruhen`];
+ t=s.h;
+ add('Teig ist fertig',0,[{elektro:'Pizzaofen etwa 30 Minuten vorher auf volle Hitze stellen.',gas:'Gasofen etwa 30 Minuten vorher anmachen, der Stein muss richtig heiß sein. Zum Backen die Flamme etwas kleiner drehen.',holz:'Holzofen rechtzeitig anfeuern, meist etwa 1 Stunde vorher. Glut zur Seite schieben.',home:'Backofen mit Stein oder Stahl etwa 45 Minuten vorher auf höchste Stufe stellen.'}[of],'Ausbreiten, belegen, backen.','Dauert es noch länger als eine Stunde, stell die Teiglinge wieder kalt.']);a.at(-1).ph=['Teig ist fertig',''];
+ return a;
+}
+const flourTip=h=>h<=12?'Tipo 00, etwa 12 % Eiweiß':h<=30?'Tipo 00, etwa 13 % Eiweiß':h<=48?'Tipo 00, 13 % Eiweiß oder mehr':'Starkes Mehl, 14 % Eiweiß';
+const night=(s,t0)=>steps(s).filter(x=>{const q=new Date(t0+x.at*H).getHours();return q>=23||q<6});
+const okH=()=>HRS.map(h=>({...full(),h})).filter(s=>{const t0=s.mode=='now'?Date.now():new Date(s.eat)-h2(s);return t0>=Date.now()-6e4&&!night(s,t0).length}).sort((a,b)=>Math.abs(a.h-S.h)-Math.abs(b.h-S.h))[0]?.h;
+const h2=s=>s.h*H;
+function nextEat(h){const e=new Date(Date.now()+h*H);if(e.getHours()>=19)e.setDate(e.getDate()+1);e.setHours(19,0,0,0);return loc(e)}
+const plan0=()=>{if(S.mode=='now')return Date.now();const e=new Date(S.eat).getTime();return(isNaN(e)?Date.now()+S.h*H:e)-S.h*H};
+
+const text=(e,t)=>{e.textContent=t};
+const rnd=(t,m)=>Math.round(t/m/6e4)*m*6e4;
+const phases=(s,t0,i=-1)=>{const a=steps(s),p=a.map((x,k)=>({...x,k})).filter(x=>x.ph);return p.map((x,j)=>{const cur=i>=x.k&&(!p[j+1]||i<p[j+1].k);return`<li class="${cur?'cur':i>x.k?'old':''}"><time>${tm(rnd(t0+x.at*H,15))}</time><div><b>${x.ph[0]}</b><span>${x.ph[1]}</span></div>${i>-2&&run&&s===run.S&&t0+x.at*H>Date.now()?`<button class="bell" data-bell="${x.k}" aria-label="Erinnerung für ${x.ph[0]}"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.500l1.500 2h-15ZM10 21h4"/></svg></button>`:''}</li>`}).join('')};
+function draw(){
+ if(!S.set&&S.mode=='eat')S.eat=nextEat(S.h);
+ const c=calc(full()),ok=S.h>=16&&S.h<=30;
+ document.querySelectorAll('.seg[data-k]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.k]==b.dataset.v)));
+ const U={n:'',h:' Std.',temp:' °C',fr:' °C',ball:' g',water:' %'};document.querySelectorAll('.st[data-s]').forEach(g=>text(g.querySelector('output'),(g.dataset.s=='fr'?P.fr:S[g.dataset.s])+U[g.dataset.s]));
+ $('hc').innerHTML=PRE.map(x=>`<button data-h="${x}" aria-pressed="${x==S.h}">${x}</button>`).join('');
+ const td=new Date();td.setHours(12,0,0,0);$('days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(td);d.setDate(d.getDate()+i);const v=loc(d).slice(0,10);return`<button data-day="${v}" aria-pressed="${S.eat.slice(0,10)==v}">${i?i==1?'Morgen':d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric'}).replace(',',''):'Heute'}</button>`}).join('');
+ text($('adj'),`${S.temp} °C im Raum`);text($('gear'),[MA[P.mach],OV[P.ofen]].join(', '));
+ $('fermrow').hidden=!ok;
+ text($('hinfo'),S.h<=6?'Schnell, dafür weniger Geschmack.':!c.cold?`Alles bei Raumtemperatur (${S.temp} °C).`:S.h<=48?'Kühlschrank, die letzten 4 Stunden bei Raumtemperatur.':'Viel Geschmack, aber der Teig verzeiht weniger. Starkes Mehl nehmen.');
+ text($('sub'),`${S.style=='neap'?'Neapolitanisch':'Italienisch'}, ${S.n} ${S.n>1?'Pizzen':'Pizza'}`);
+ $('ing').innerHTML=[[c.flour,'g','Mehl'],[c.water,'ml','Wasser'],[c.salt,'g','Salz'],[yf(c.yg),'g','Hefe'],...(c.oil?[[c.oil,'g','Olivenöl']]:[])].map(([a,u,b])=>`<div><b>${a}<small>${u}</small></b><span>${b}</span></div>`).join('');$('ing').classList.toggle('five',!!c.oil);
+ document.querySelectorAll('#ph img').forEach((e,i)=>e.classList.toggle('on',i==(S.style=='ital')));
+ text($('mehl'),flourTip(S.h));
+ $('eatw').hidden=S.mode!='eat';if($('eat').value!=S.eat.slice(11))$('eat').value=S.eat.slice(11);
+const t0=plan0(),late=S.mode=='eat'&&t0<Date.now()-6e4,nt=late?[]:night(full(),t0),alt=late||nt.length?okH():0,W=$('warn');
+ W.hidden=!late&&!nt.length;
+ if(!W.hidden){text(W.firstElementChild,late?`Das wird zu knapp: Für ${S.h} Stunden hättest du ${tm(t0)} Uhr anfangen müssen.`:`Nachts wäre was zu tun: „${nt[0].ti}“ um ${tm(rnd(t0+nt[0].at*H,5))} Uhr.`);
+  const ne=nextEat(S.h);W.lastElementChild.innerHTML=(alt&&alt!=S.h?`<button data-h="${alt}">Auf ${alt} Stunden ändern</button>`:'')+(late?`<button data-eat="${ne}">Fertig ${tm(ne)} Uhr</button>`:'')+(!late&&!alt&&S.mode=='now'?'<button data-eat="'+ne+'">Lieber vorausplanen</button>':'')}
+ $('start').disabled=late;$('start').style.opacity=late?.45:1;text($('start'),t0>Date.now()+9e5?`Plan übernehmen`:'Jetzt anfangen');delete $('start').dataset.sure;
+ $('plan').innerHTML=phases(full(),t0);
+ $('over').hidden=!run;if(me)put('pz-set-'+me,S);
+}
+function go(v){view=v;for(const x of['wer','rechner','teig','versuche','profil'])$('v-'+x).hidden=x!=v;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.go==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelector('.tabs').hidden=v=='wer';if(v=='teig')drawRun();if(v=='versuche'){filt='all';drawLog()}if(v=='profil')drawProf();if(v=='rechner')draw();scrollTo(0,0)}
+
+let touched=false;addEventListener('pointerdown',()=>touched=true,{once:true});let chain=Promise.resolve();
+function saveRun(){put('pz-run-'+me,run);if(!db)return;const key='app/run-'+me;const r=run?JSON.parse(JSON.stringify(run)):{none:true,at:Date.now()};chain=chain.then(()=>db.doc(key).set(r)).catch(()=>{})}
+function drawRun(){
+ $('empty').hidden=!!run;$('run').hidden=!run;if(!run)return;
+ const a=steps(run.S);run.i=Math.min(run.i,a.length-1);const x=a[run.i],last=run.i==a.length-1;
+ $('dots').style.width=100*(run.i+1)/a.length+'%';const pi=last?'fertig':/Teiglinge/.test(x.ti)?'ball':x.ti=='Kneten'?'knet':/abwiegen|Hefe|Mehl/.test(x.ti)?'mix':'ruh';$('rim').src=`img/${pi}.webp`;$('rim').style.objectPosition=pi=='mix'?'50% 92%':'';
+ text($('when'),`Schritt ${run.i+1} von ${a.length}, ${x.ga?x.ga+', ':''}${tm(rnd(run.t0+x.at*H,5))} Uhr`);text($('st'),x.ti);
+ $('ck').innerHTML=(x.list||[]).map(([a,b],i)=>`<label><input type="checkbox" data-ck="${i}" ${run.ck?.[i]?'checked':''}><span>${a}</span><b>${b}</b></label>`).join('');
+ text($('ea'),tm(run.t0+run.S.h*H)+' Uhr');drawRem();text($('rmsg'),'');$('all').innerHTML=phases(run.S,run.t0,run.i);
+ $('sd').innerHTML=x.d.map(d=>`<li>${d}</li>`).join('');text($('chk'),x.chk||'');
+ text($('next'),last?'Gebacken? Ins Tagebuch':'Weiter');$('back').disabled=!run.i;$('back').style.opacity=run.i?1:.4;tick();
+}
+const hms=ms=>{const s=Math.max(0,Math.ceil(ms/1e3)),h=s/3600|0,m=(s%3600)/60|0,p=n=>String(n).padStart(2,'0');return h>47?`${h/24|0} T ${h%24|0} h`:h?`${h} h ${p(m)} min`:`${m}:${p(s%60)}`};
+function beep(){if(ac)for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.5);o.stop(ac.currentTime+i*.5+.25)}}
+function tick(){
+ if(!run||view!='teig')return;const a=steps(run.S),x=a[Math.min(run.i,a.length-1)],nx=a[run.i+1],now=Date.now();$('tb').hidden=!x.min;
+ if(!run.i&&run.t0>now+6e4){$('clock').hidden=false;text($('cd'),hms(run.t0-now));text($('cl'),`bis zum Start ${tm(run.t0)} Uhr`);return}
+ if(x.min){const rest=run.end?run.end-now:x.min*6e4;$('clock').hidden=false;text($('cd'),hms(rest));text($('cl'),run.end?(rest>0?`Fertig um ${tm(run.end)} Uhr`:'Zeit ist um'):'');text($('tb'),run.end?'Timer zurücksetzen':'Timer starten');if(run.end&&rest<=0&&!run.rang){run.rang=true;saveRun();beep()}}
+ else if(nx){const rest=run.t0+nx.at*H-now;$('clock').hidden=nx.at-x.at<.2;text($('cd'),rest>0?hms(rest):'Jetzt');text($('cl'),`Weiter ${tm(rnd(run.t0+nx.at*H,5))} Uhr: ${nx.ti}`)}else $('clock').hidden=true;
+}
+setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
+function step(d){run.i+=d;run.end=0;run.rang=false;run.at=Date.now();saveRun();drawRun();scrollTo(0,0)}
+
+const RES={super:['Perfekt',''],klebrig:['Zu klebrig','„Angepasst nachbacken“ nimmt etwas weniger Wasser. Bei langer Gare hilft auch stärkeres Mehl.'],fest:['Zu fest','„Angepasst nachbacken“ nimmt etwas mehr Wasser.'],flach:['Zu wenig Luft','Nächstes Mal länger gehen lassen und den Rand beim Ausbreiten nicht drücken.']};
+const FIX={klebrig:-3,fest:3};
+const sum=e=>{const s=e.S||{};return[s.style=='ital'?'Italienisch':'Neapolitanisch',s.h&&s.h+' Std.',e.flour&&e.flour+' g Mehl',e.water&&e.water+' ml Wasser',e.yg&&yf(e.yg)+' g '+(s.yeast=='dry'?'Trockenhefe':'Frischhefe'),MA[s.mach]||(s.knead=='mach'?'Maschine':s.knead=='hand'?'Hand':'')].filter(Boolean).join(', ')};
+const all=()=>[...pend,...log.filter(l=>!pend.some(p=>p.id==l.id))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const stars=n=>n?`<span class="stars" role="img" aria-label="${n} von 5 Sternen">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`:'';
+const n5=x=>Math.min(5,Math.max(0,Math.round(+x)||0)),dt=(e,o)=>new Date(e.date+'T12:00').toLocaleDateString('de-DE',o);
+function drawLog(){
+ const A=all(),L=A.filter(e=>filt=='all'||whoOf(e)==filt),R=L.filter(e=>n5(e.stars)).slice(0,8).reverse(),o=runs[oth(me)],end=o&&!o.none&&o.S?o.t0+o.S.h*H:0;
+ text($('sync'),pend.length?'Noch nicht alles gespeichert. Diese Einträge liegen erst mal nur auf diesem Gerät.':'');$('sync').hidden=!pend.length;
+ $('live').hidden=!(end>Date.now()-4*H);if(end)text($('live'),`${NM[oth(me)]} hat gerade einen Teig stehen. ${end>Date.now()?'Fertig':'War fertig'} ${tm(end)} Uhr.`);
+ document.querySelectorAll('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==filt));
+ $('trend').hidden=R.length<2;if(R.length>1){const all5=L.filter(e=>n5(e.stars)),best=[...all5].sort((a,b)=>n5(b.stars)-n5(a.stars))[0];
+  $('bars').innerHTML=R.map(e=>`<div class="${whoOf(e)}"><b>${n5(e.stars)}</b><i style="height:${n5(e.stars)*17}px"></i><span>${esc(dt(e,{day:'numeric',month:'numeric'}))}</span><em class="f ${whoOf(e)}" role="img" aria-label="${NM[whoOf(e)]}"></em></div>`).join('');
+  text($('avg'),de(all5.reduce((s,e)=>s+n5(e.stars),0)/all5.length,1));text($('best'),`Bester Teig: ${NM[whoOf(best)]}, ${best.S?.h||'?'} Std., ${best.S?.style=='ital'?'italienisch':'neapolitanisch'}`)}
+ $('log').innerHTML=L.map(e=>{const mine=whoOf(e)==me,im=/^[\w-]{8,64}$/.test(e.img||'')?e.img:'';return`<article class="card">${im?`<img loading="lazy" src="${pzImg(im)}" alt="Pizza von ${NM[whoOf(e)]}">`:''}<div class="hd"><em class="f ${whoOf(e)}"></em><h3>${NM[whoOf(e)]}<small>${esc(dt(e,{day:'numeric',month:'long',year:'numeric'}))}</small></h3>${stars(n5(e.stars))}</div>${e.note?`<p>${esc(e.note)}</p>`:''}<p class="m">${esc(sum(e))}</p>${RES[e.res]?`<p class="m"><b>${RES[e.res][0]}.</b> ${mine?RES[e.res][1]:''}</p>`:''}<div class="ac"><button class="txt" data-use="${esc(e.id)}">${FIX[e.res]?'Angepasst nachbacken':'Nachbacken'}</button><button class="txt" data-cp="${esc(e.id)}">Kopieren</button>${mine?`<button class="txt" data-ed="${esc(e.id)}">${n5(e.stars)?'Bearbeiten':'Bewerten'}</button>`:''}</div></article>`}).join('')||`<p class="m" style="padding-block:28px">${filt=='all'||filt==me?'Noch keine Pizza eingetragen.':NM[filt]+' hat noch nichts eingetragen.'}</p>`;
+ if(L.length&&filt=='all'){const w=Object.keys(NM).filter(m=>!A.some(e=>whoOf(e)==m));if(w.length)$('log').insertAdjacentHTML('beforeend',`<p class="m" style="padding-block:22px">${w.map(m=>NM[m]).join(' und ')} hat noch nichts eingetragen. Neue Pizzen tauchen hier von selbst auf.</p>`)}
+}
+function form(e){draft=e;blob=null;$('f').hidden=!e;$('add').hidden=!!e;if(!e)return;text($('fr'),sum(e));$('fd').value=e.date;$('fn').value=e.note||'';$('pf').value='';text($('fe'),'');drawRes();drawPic();const dl=$('fdl');dl.hidden=!all().some(x=>x.id==e.id);dl.dataset.del=e.id;delete dl.dataset.sure;text(dl,'Eintrag löschen')}
+const drawRes=()=>{$('res').innerHTML=Object.entries(RES).map(([k,v])=>`<button type="button" data-r="${k}" aria-pressed="${draft.res==k}">${v[0]}</button>`).join('');$('sts').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-st="${i}" aria-label="${i} ${i>1?'Sterne':'Stern'}" aria-pressed="${draft.stars==i}" class="${i<=(draft.stars||0)?'on':''}">★</button>`).join('')};
+let purl='';function drawPic(){$('pw').hidden=!assets;if(purl)URL.revokeObjectURL(purl);purl=blob?URL.createObjectURL(blob):'';const u=purl||(draft?.img?pzImg(draft.img):'');$('pi').hidden=!u;if(u)$('pi').src=u;text($('pt'),u?'Anderes Foto':'Foto aufnehmen oder auswählen')}
+async function shrink(f){const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((y,n)=>c.toBlob(x=>x?y(x):n(),'image/jpeg',.85))}
+const fresh=s=>{const c=calc(s);return{id:'v'+Date.now(),date:loc(new Date()).slice(0,10),who:me,S:{...s},flour:c.flour,water:c.water,yg:+c.yg.toFixed(2),res:'',stars:0,note:''}};
+async function flush(){if(!db)return;for(const e of[...pend]){try{await db.doc('versuche/'+e.id).set(e);if(!log.some(l=>l.id==e.id))log.push(e);else log=log.map(l=>l.id==e.id?e:l);pend=pend.filter(p=>p!==e);put('pz-pend',pend)}catch{break}}drawLog()}
+
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;const d=b.dataset,g=b.closest('.seg[data-k]'),st=b.closest('.st');
+ if(d.go)return go(d.go);
+ if(g){const k=g.dataset.k;if(S[k]==d.v)return;S[k]=d.v;if(k=='style'){S.ball=d.v=='neap'?270:200;S.water=recWater(S)}if(k=='mode')fixEat();return draw()}
+ if(st){if(d.sh){run.t0+=d.sh*18e5;run.at=Date.now();saveRun();return drawRun()}const k=st.dataset.s;if(k=='h'){S.h=HRS[Math.min(HRS.length-1,Math.max(0,HRS.indexOf(S.h)+(b==st.firstElementChild?-1:1)))];return draw()}const L={n:[1,1,20],temp:[1,15,30],fr:[1,2,9],ball:[10,150,350],water:[1,52,72]}[k],q=b==st.firstElementChild?-1:1;const T=k=='fr'?P:S;T[k]=Math.min(L[2],Math.max(L[1],T[k]+q*L[0]));if(k=='fr')saveProf();return draw()}
+ if(d.h){S.h=+d.h;return draw()}
+ if(d.day){S.eat=d.day+'T'+(S.eat.slice(11)||'19:00');S.set=true;return draw()}
+ if(d.eat){S.eat=d.eat;S.set=true;S.mode='eat';return draw()}
+ if(d.st){draft.stars=+d.st;return drawRes()}
+ if(d.bell)return toCal(+d.bell);
+ if(d.pk){const w=recWater(S);P[d.pk]=d.pv;S.water+=recWater(S)-w;saveProf();draw();return drawProf()}
+ if(d.f){filt=d.f;return drawLog()}
+ if(d.me){setMe(d.me);return go(P.at||profs[me]?run?'teig':'rechner':'profil')}
+ if(d.cp){const e=all().find(x=>x.id==d.cp),s=n5(e.stars);try{await navigator.clipboard.writeText([`${NM[whoOf(e)]}s Pizza vom ${dt(e,{day:'numeric',month:'numeric'})}${s?' '+'★'.repeat(s)+'☆'.repeat(5-s):''}`,sum(e),e.note].filter(Boolean).join('\n'));text(b,'Kopiert')}catch{text(b,'Ging nicht')}return void setTimeout(()=>text(b,'Kopieren'),1800)}
+ if(d.r){draft.res=draft.res==d.r?'':d.r;return drawRes()}
+ if(d.use){const e=all().find(x=>x.id==d.use);const o={...e.S};for(const k of[...GK,'knead','oven'])delete o[k];S={...S,...o,mode:S.mode,eat:S.eat,set:S.set};S.water=Math.min(72,Math.max(52,S.water+(FIX[e.res]||0)));fixEat();return go('rechner')}
+ if(d.ed){form({...all().find(x=>x.id==d.ed)});return $('f').scrollIntoView({block:'center'})}
+ if(d.del){if(!d.sure){d.sure=1;return text(b,'Wirklich löschen?')}try{if(db)await db.doc('versuche/'+d.del).delete();else if(!pend.some(p=>p.id==d.del))throw 0;const g=all().find(x=>x.id==d.del);if(g?.img)assets?.delete(g.img).catch(()=>{});pend=pend.filter(p=>p.id!=d.del);put('pz-pend',pend);log=log.filter(l=>l.id!=d.del);form(null);drawLog()}catch{text(b,'Ging nicht, später noch mal')}return}
+ switch(b.id){
+  case'reset':S={...S,water:recWater(S),ball:S.style=='neap'?270:200,temp:19};return draw();
+  case'start':if(run&&!d.sure){d.sure=1;return text(b,'Laufenden Teig wirklich ersetzen?')}run={S:full(),t0:plan0(),at0:Date.now(),i:0,end:0,at:Date.now()};saveRun();return go('teig');
+  case'back':if(run.i)step(-1);return;
+  case'next':if(run.i<steps(run.S).length-1)return step(1);{const e=fresh(run.S);e.id='r'+run.t0;go('versuche');form({...e,fin:1})}return;
+  case'stop':if(!d.sure){d.sure=1;text(b,'Wirklich abbrechen?');return void setTimeout(()=>{delete d.sure;text(b,'Teig abbrechen')},4000)}delete d.sure;text(b,'Teig abbrechen');run=null;saveRun();return drawRun();
+  case'tb':try{ac=ac||new AudioContext();ac.resume()}catch{}run.end=run.end?0:Date.now()+steps(run.S)[run.i].min*6e4;run.rang=false;run.at=Date.now();saveRun();return tick();
+  case'sw':return go('profil');case'swp':return go('wer');case'rcal':return toCal();case'rcl':return toClaude();
+  case'add':return form(fresh(full()));case'fc':return form(null)}
+});
+const fixEat=()=>{if(!(new Date(S.eat)>Date.now()))S.set=false;if(!S.set)S.eat=nextEat(S.h)};
+document.addEventListener('change',e=>{const i=e.target.dataset.ck;if(i&&run){run.ck={...run.ck,[i]:e.target.checked};run.at=Date.now();saveRun()}});
+$('eat').onchange=e=>{if(e.target.value){S.eat=S.eat.slice(0,10)+'T'+e.target.value;S.set=true;draw()}};
+$('pf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{blob=await shrink(f);text($('fe'),'')}catch{text($('fe'),'Dieses Bild kann ich nicht lesen. Nimm ein JPG oder mach ein neues Foto.')}drawPic()};
+$('f').onsubmit=async ev=>{ev.preventDefault();const{fin,...dr}=draft,x={...dr,date:$('fd').value||draft.date,note:$('fn').value.trim()},bt=$('fs');bt.disabled=true;text(bt,'Speichert …');
+ try{if(blob){const old=x.img;x.img=(await assets.upload(blob)).id;if(old)assets.delete(old).catch(()=>{})}
+  pend=[...pend.filter(p=>p.id!=x.id),x];put('pz-pend',pend);if(fin){run=null;saveRun()}form(null);drawLog();flush()}
+ catch(er){text($('fe'),'Das Foto ließ sich nicht hochladen. Versuch es noch mal oder speichere ohne Foto.');blob=null;drawPic()}
+ bt.disabled=false;text(bt,'Speichern')};
+function setMe(m){me=m;put('pz-me',m);P={...PD,...get('pz-prof-'+m)};S={...DEF,...get('pz-set-'+m)};syncProf();if(!HRS.includes(S.h))S.h=10;fixEat();run=get('pz-run-'+m);mine();form(null);document.querySelectorAll('.av').forEach(b=>{b.className='av f '+m;$('tav').className=$('pav').className='f '+m;b.setAttribute('aria-label',`${NM[m]}, wechseln`)})}
+let pch=Promise.resolve();
+function saveProf(){P.at=Date.now();put('pz-prof-'+me,P);profs[me]={...P};faces();if(db){const k='app/prof-'+me,v={...P};pch=pch.then(()=>db.doc(k).set(v)).catch(()=>{})}}
+function syncProf(){const v=profs[me];if(!me)return;if(v&&(v.at||0)>(P.at||0)){P={...PD,...v};put('pz-prof-'+me,P);if(view=='rechner')draw();if(view=='profil'&&document.activeElement?.id!='pmo'){draw();drawProf()}}else if(db&&P.at&&(!v||v.at<P.at))saveProf()}
+let dl=null;
+const due=k=>{const n=Date.now();return steps(run.S).map((x,i)=>({...x,k:i,t:rnd(run.t0+x.at*H,15)})).filter(x=>x.ph&&x.t>n&&(k==null||x.k==k))};
+const ics=L=>{const u=t=>new Date(t).toISOString().replace(/[-:]|\.\d+/g,''),q=x=>String(x).replace(/[\\;,]/g,'\\$&').replace(/\n/g,'\\n'),pl=h=>{const d=document.createElement('i');d.innerHTML=h;return d.textContent};
+ const fold=l=>{let o='',n=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(n+b>73){o+='\r\n ';n=1}o+=ch;n+=b}return o};
+ return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pizzateig-Rechner//DE','CALSCALE:GREGORIAN',...L.flatMap(x=>['BEGIN:VEVENT',`UID:pizza-${me}-${run.at0||run.t0}-${x.k}@pizzateig`,`DTSTAMP:${u(Date.now())}`,`SEQUENCE:${Math.floor(Date.now()/6e4)%1e8}`,`DTSTART:${u(x.t)}`,`DTEND:${u(x.t+9e5)}`,`SUMMARY:${q('Pizza: '+x.ph[0])}`,`DESCRIPTION:${q((x.d.length?x.d:(x.list||[]).map(l=>l.join(': '))).map(pl).join('\n'))}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${q('Pizza: '+x.ph[0])}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT']),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n'};
+const say=t=>{text($('rmsg'),t);$('rmsg').scrollIntoView({block:'center',behavior:'smooth'})};
+async function toCal(k){const L=due(k);if(!L.length)return say('Es steht nichts mehr an.');if(!dl)return say('Der Kalender geht hier gerade nicht. Nimm „Lieber über Claude“.');
+ try{await dl.save({filename:'Pizzateig.ics',data:ics(L)});run.rem=run.t0;saveRun();drawRem();say('Tipp auf „Hinzufügen“. Dann klingelt es zur richtigen Zeit.')}
+ catch(e){say(e?.code=='declined'?'Abgebrochen, es wurde nichts angelegt.':e?.code=='rate_limited'?'Kurz warten, dann noch mal tippen.':'Das hat hier nicht geklappt. Nimm „Lieber über Claude“.')}}
+async function toClaude(k){const L=due(k);if(!L.length)return say('Es steht nichts mehr an.');const f=t=>new Date(t).toLocaleString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ try{await navigator.clipboard.writeText('Stell mir für meinen Pizzateig bitte '+(L.length>1?'diese Erinnerungen':'diese Erinnerung')+' auf dem Handy:\n'+L.map(x=>`- ${f(x.t)} Uhr: ${x.ph[0]}`).join('\n'));run.rem=run.t0;saveRun();drawRem();say('Kopiert. Füg den Text in der Claude-App in einen Chat ein und schick ihn ab.')}catch{say('Kopieren ging hier nicht.')}}
+function drawRem(){const n=due().length;$('rem').hidden=!n;$('rcal').hidden=!dl;text($('rmt'),run.rem&&run.rem!=run.t0?'Dein Plan hat sich verschoben. Leg die Erinnerungen neu an und lösch die alten.':n==1?'Ein Schritt steht noch an.':`${n} Schritte stehen noch an. Mit der Glocke nimmst du nur einen.`)}
+const okId=x=>/^[\w-]{8,64}$/.test(x||'');
+function faces(){$('fcss').textContent=Object.keys(NM).filter(m=>okId(profs[m]?.img)).map(m=>`.f.${m}{background:url(${pzImg(profs[m].img)}) 50% 50%/cover #888!important}`).join('')}
+function drawProf(){text($('pnm'),NM[me]);text($('swp'),`Zu ${NM[oth(me)]} wechseln`);$('pfl').hidden=!assets;text($('ppt'),okId(P.img)?'Foto ändern':'Eigenes Foto nehmen');text($('pmsg'),P.at?'Danach richten sich Rezept und Anleitung.':'Einmal einstellen, dann passen Rezept und Anleitung zu deiner Küche.');
+ $('popt').innerHTML=PQ.map(([k,q,o])=>`<div class="pg"><h3>${q}</h3><div class="opt" role="group" aria-label="${q}">${Object.entries(o).map(([v,t])=>`<button data-pk="${k}" data-pv="${v}" aria-pressed="${P[k]==v}">${t}</button>`).join('')}</div>${k=='mach'&&P.mach!='hand'?`<input id="pmo" maxlength="40" aria-label="Modell deiner Maschine" placeholder="Modell, wenn du magst" value="${esc(P.modell)}">`:''}</div>`).join('')}
+document.addEventListener('change',e=>{if(e.target.id=='pmo'){P.modell=e.target.value.trim();saveProf()}});
+$('ppf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!assets)return;text($('ppt'),'Lädt …');try{const b=await shrink(f),old=P.img,id=(await assets.upload(b)).id;P.img=id;saveProf();if(okId(old))assets.delete(old).catch(()=>{});drawProf()}catch{drawProf();text($('pmsg'),'Das Foto ließ sich nicht hochladen. Versuch es noch mal.')}};
+function mine(){const v=runs[me];if(!v)return;if(v.none?run&&run.at<v.at:v.S&&(!run||v.at>run.at)){run=v.none?null:JSON.parse(JSON.stringify(v));put('pz-run-'+me,run);if(view=='teig')drawRun();else if(run&&view=='rechner'&&!touched)go('teig')}else if(run&&v.at<run.at)saveRun()}
+async function connect(){
+ window.claude?.use('downloads').then(a=>{dl=a;if(view=='teig')drawRun()}).catch(()=>{});
+ window.claude?.use('assets').then(a=>{assets=a;drawPic();if(view=='profil')drawProf()}).catch(()=>{});
+ try{db=await window.claude?.use('db')||null}catch{}if(!db)return;
+ db.collection('versuche').onSnapshot(q=>{log=q.docs.map(x=>({...x.data(),id:x.id}));if(view=='versuche')drawLog()},()=>{});
+ db.collection('app').onSnapshot(q=>{runs={};q.docs.forEach(x=>{const[a,m]=x.id.split('-');if(!NM[m])return;(a=='prof'?profs:runs)[m]=x.data()});faces();if(!q.metadata.fromCache)syncProf();if(me){if(!q.metadata.fromCache||runs[me])mine();if(run&&!runs[me]&&!q.metadata.fromCache)saveRun()}if(view=='versuche')drawLog()},()=>{});
+ flush();
+}
+document.querySelectorAll('.code').forEach(c=>{c.hidden=pzCode.on;c.style.marginTop='22px';const m=c.querySelector('.cms');c.querySelector('.cgo').style.cssText='background:var(--ink);color:var(--bg)';c.querySelector('.cgo').onclick=async()=>{const v=c.querySelector('.cin').value;if(!v.trim())return;text(m,'Prüfe …');try{if(await pzCode.try(v)){location.hash='k-'+pzCode.get();location.reload()}else text(m,'Der Code stimmt nicht.')}catch{text(m,'Keine Verbindung. Versuch es gleich noch mal.')}}});
+$('lnk').hidden=!pzCode.on;$('lnk').onclick=async()=>{try{await navigator.clipboard.writeText(pzCode.link());text($('lnk'),'Link kopiert')}catch{text($('lnk'),pzCode.link())}};
+addEventListener('pz-img',()=>{faces();if(view=='versuche')drawLog();if(draft)drawPic()});addEventListener('pz-online',()=>pend.length&&flush());
+function boot(d){
+ for(const k of['set','run']){const o=get('pz-'+k);if(o){if(!get(`pz-${k}-nico`))put(`pz-${k}-nico`,o);try{localStorage.removeItem('pz-'+k)}catch{}}}
+ if(me){setMe(me);view=d?.view||(run?'teig':'rechner');if(d?.S)S={...S,...d.S}}else view='wer';
+ go(view);if(d?.draft)form(d.draft);connect()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,view,draft:draft?{...draft,date:$('fd').value,note:$('fn').value}:null}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

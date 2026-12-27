@@ -40,10 +40,10 @@ input:not([type=checkbox]),textarea{width:100%;min-height:48px;border:1px solid 
 
 <main id="v-wer" hidden>
 <style>
-#v-wer{position:fixed;inset:0;z-index:6;background:#0c0b0a;color:#fff}#v-wer>img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}#v-wer::after{content:"";position:absolute;inset:0;background:linear-gradient(#0c0b0a00 40%,#0c0b0a99 58%,#0c0b0af2 80%)}
-#v-wer>div{position:absolute;z-index:1;inset:auto 0 0;max-width:440px;margin:auto;padding:0 20px calc(44px + env(safe-area-inset-bottom,0px));text-align:center}#v-wer h1{font-size:64px;margin-bottom:24px}#v-wer .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#v-wer button{background:none;padding:0;font-size:21px;color:#fff}#v-wer .f{width:min(136px,37vw);aspect-ratio:1;margin:0 auto 10px}
+#v-wer{position:fixed;inset:0;z-index:6;background:#baffcb;color:#1c2a20}#v-wer>img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+#v-wer>div{position:absolute;z-index:1;inset:auto 0 0;padding:84px 20px calc(44px + env(safe-area-inset-bottom,0px));text-align:center;background:linear-gradient(#baffcb00,#baffcb 76px)}#v-wer h1{font-size:clamp(50px,16vw,64px);margin-bottom:24px;white-space:nowrap}#v-wer .two{max-width:400px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}#v-wer button{background:none;padding:0;font-size:21px;font-weight:600;color:inherit}#v-wer .f{width:min(136px,37vw);aspect-ratio:1;margin:0 auto 10px;box-shadow:0 0 0 5px #fff,0 8px 18px #1c4a2a33}
 </style>
-<img src="img/wer.webp" alt=""><div><h1>Wer backt heute?</h1><div class="two"><button data-me="nico"><i class="f nico"></i>Nico</button><button data-me="urtak"><i class="f urtak"></i>Urtak</button></div></div></main>
+<img src="img/start.webp" alt=""><div><h1>Wer backt heute?</h1><div class="two"><button data-me="nico"><i class="f nico"></i>Nico</button><button data-me="urtak"><i class="f urtak"></i>Urtak</button></div></div></main>
 
 <main id="v-rechner" hidden>
 <style>
@@ -223,7 +223,7 @@ const t0=plan0(),late=S.mode=='eat'&&t0<Date.now()-6e4,nt=late?[]:night(full(),t
  $('plan').innerHTML=phases(full(),t0);
  $('over').hidden=!run;if(me)put('pz-set-'+me,S);
 }
-function go(v){view=v;for(const x of['wer','rechner','teig','versuche','profil'])$('v-'+x).hidden=x!=v;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.go==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelector('.tabs').hidden=v=='wer';if(v=='teig')drawRun();if(v=='versuche'){filt='all';drawLog()}if(v=='profil'){draw();drawProf()}if(v=='rechner')draw();mini();scrollTo(0,0)}
+function go(v){view=v;document.querySelector('meta[name=theme-color]').content=v=='wer'?'#baffcb':'#141312';for(const x of['wer','rechner','teig','versuche','profil'])$('v-'+x).hidden=x!=v;document.querySelectorAll('.tabs button').forEach(b=>b.dataset.go==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.querySelector('.tabs').hidden=v=='wer';if(v=='teig')drawRun();if(v=='versuche'){filt='all';drawLog()}if(v=='profil'){draw();drawProf()}if(v=='rechner')draw();mini();scrollTo(0,0)}
 
 let touched=false;addEventListener('pointerdown',()=>touched=true,{once:true});let chain=Promise.resolve();
 function saveRun(){put('pz-run-'+me,run);if(!db)return;const key='app/run-'+me;const r=run?JSON.parse(JSON.stringify(run)):{none:true,at:Date.now()};chain=chain.then(()=>db.doc(key).set(r)).catch(()=>{})}
